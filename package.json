@@ -4,8 +4,8 @@
   "description": "Linked Media Without Import",
   "main": "build/index.js",
   "scripts": {
-    "build": "wp-scripts build",
-    "start": "wp-scripts start"
+    "build": "wp-scripts build src/index.js src/admin.js",
+    "start": "wp-scripts start src/index.js src/admin.js"
   },
   "devDependencies": {
     "@wordpress/scripts": "^27.9.0"

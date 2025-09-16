@@ -22,12 +22,73 @@ if (!class_exists('LinkedMediaWithoutImport')) {
             add_action('init', [$this, 'init']);
             add_filter('get_attached_file', [$this, 'get_attached_file'], 10, 2);
             add_filter('wp_prepare_attachment_for_js', [$this, 'prepare_attachment_for_js'], 10, 3);
+            add_filter('wp_get_attachment_image_src', [$this, 'get_attachment_image_src'], 10, 4);
         }
 
         public function init()
         {
             add_action('rest_api_init', [$this, 'register_rest_routes']);
             add_action('enqueue_block_editor_assets', [$this, 'enqueue_editor_assets']);
+            add_action('admin_menu', [$this, 'add_admin_menu']);
+            add_action('post-plupload-upload-ui', [$this, 'add_upload_ui']);
+            add_action('post-html-upload-ui', [$this, 'add_upload_ui']);
+            add_action('admin_enqueue_scripts', [$this, 'enqueue_admin_assets']);
+        }
+
+        public function add_admin_menu()
+        {
+            add_media_page(
+                __('Add External Media', 'lmwi'),
+                __('Add External Media', 'lmwi'),
+                'upload_files',
+                'lmwi-add-external-media',
+                [$this, 'render_admin_page']
+            );
+        }
+
+        public function render_admin_page()
+        {
+            echo '<div id="lmwi-admin-app"></div>';
+        }
+
+        public function add_upload_ui()
+        {
+            echo '<div style="margin-top: 20px;"><a href="' . admin_url('upload.php?page=lmwi-add-external-media') . '" class="button button-primary">' . __('Add External Media', 'lmwi') . '</a></div>';
+        }
+
+        public function enqueue_admin_assets($hook)
+        {
+            // Target our admin page and the media upload page.
+            if ('media_page_lmwi-add-external-media' !== $hook && 'media-new.php' !== $hook) {
+                return;
+            }
+
+            $asset_file_path = plugin_dir_path(__FILE__) . 'build/admin.asset.php';
+            if (!file_exists($asset_file_path)) {
+                // In case the admin build file doesn't exist, we shouldn't proceed.
+                return;
+            }
+            $asset_file = include($asset_file_path);
+
+            wp_enqueue_style('wp-components');
+
+            wp_enqueue_script(
+                'lmwi-admin-script',
+                plugin_dir_url(__FILE__) . 'build/admin.js',
+                $asset_file['dependencies'],
+                $asset_file['version'],
+                true
+            );
+
+            $admin_css_path = plugin_dir_path(__FILE__) . 'build/admin.css';
+            if (file_exists($admin_css_path)) {
+                wp_enqueue_style(
+                    'lmwi-admin-style',
+                    plugin_dir_url(__FILE__) . 'build/admin.css',
+                    [],
+                    $asset_file['version']
+                );
+            }
         }
 
         public function enqueue_editor_assets() {
@@ -74,6 +135,18 @@ if (!class_exists('LinkedMediaWithoutImport')) {
                 }
             }
             return $response;
+        }
+
+        public function get_attachment_image_src($image, $attachment_id, $size, $icon)
+        {
+            if (get_post_meta($attachment_id, '_lmwi_is_external', true)) {
+                $meta = wp_get_attachment_metadata($attachment_id);
+                $width = isset($meta['width']) ? $meta['width'] : 0;
+                $height = isset($meta['height']) ? $meta['height'] : 0;
+                $url = get_post($attachment_id)->guid;
+                return [$url, $width, $height];
+            }
+            return $image;
         }
 
         public function register_rest_routes()
@@ -130,11 +203,22 @@ if (!class_exists('LinkedMediaWithoutImport')) {
             return new \WP_REST_Response(['success' => true, 'attachments' => $attachments], 200);
         }
 
+        private function get_attachment_id_by_url($url)
+        {
+            global $wpdb;
+            $attachment_id = $wpdb->get_var($wpdb->prepare("SELECT ID FROM $wpdb->posts WHERE guid=%s AND post_type='attachment'", $url));
+            return $attachment_id;
+        }
+
         private function create_attachment_from_url($url)
         {
             $url = esc_url_raw(trim($url));
             if (empty($url)) {
                 return new \WP_Error('invalid_url', __('Invalid URL provided.', 'lmwi'));
+            }
+
+            if ($existing_id = $this->get_attachment_id_by_url($url)) {
+                return $existing_id;
             }
 
             $url_parts = parse_url($url);

@@ -3,12 +3,12 @@
  * Plugin Name:       Linked Media Without Import
  * Description:       Linked Media Without Import is a WordPress plugin that allows you to link media without importing them.
  * Requires at least: 5.8
- * Requires PHP:      7.4
+ * Requires PHP:      7.0
  * Version:           1.0.0
  * Author:            Tensor Ray
  * License:           GPL-2.0-or-later
  * License URI:       https://www.gnu.org/licenses/gpl-2.0.html
- * Text Domain:       lmwi
+ * Text Domain:       linked-media-without-import
  */
 namespace rayhome1987\lmwi;
 
@@ -23,6 +23,7 @@ if (!class_exists('LinkedMediaWithoutImport')) {
             add_filter('get_attached_file', [$this, 'get_attached_file'], 10, 2);
             add_filter('wp_prepare_attachment_for_js', [$this, 'prepare_attachment_for_js'], 10, 3);
             add_filter('wp_get_attachment_image_src', [$this, 'get_attachment_image_src'], 10, 4);
+            add_filter('attachment_link', [$this, 'attachment_link'], 10, 2);
         }
 
         public function init()
@@ -38,8 +39,8 @@ if (!class_exists('LinkedMediaWithoutImport')) {
         public function add_admin_menu()
         {
             add_media_page(
-                __('Add External Media', 'lmwi'),
-                __('Add External Media', 'lmwi'),
+                __('Add External Media', 'linked-media-without-import'),
+                __('Add External Media', 'linked-media-without-import'),
                 'upload_files',
                 'lmwi-add-external-media',
                 [$this, 'render_admin_page']
@@ -53,7 +54,7 @@ if (!class_exists('LinkedMediaWithoutImport')) {
 
         public function add_upload_ui()
         {
-            echo '<div style="margin-top: 20px;"><a href="' . admin_url('upload.php?page=lmwi-add-external-media') . '" class="button button-primary">' . __('Add External Media', 'lmwi') . '</a></div>';
+            echo '<div style="margin-top: 20px;"><a href="' . esc_url(admin_url('upload.php?page=lmwi-add-external-media')) . '" class="button button-primary">' . esc_html(__('Add External Media', 'linked-media-without-import')) . '</a></div>';
         }
 
         public function enqueue_admin_assets($hook)
@@ -117,6 +118,7 @@ if (!class_exists('LinkedMediaWithoutImport')) {
         {
             if (get_post_meta($attachment->ID, '_lmwi_is_external', true)) {
                 $response['url'] = $attachment->guid;
+                $response['link'] = $attachment->guid;
                 if (isset($meta['width'], $meta['height'])) {
                     $response['sizes'] = [
                         'full' => [
@@ -149,6 +151,15 @@ if (!class_exists('LinkedMediaWithoutImport')) {
             return $image;
         }
 
+        public function attachment_link($link, $post_id)
+        {
+            if (get_post_meta($post_id, '_lmwi_is_external', true)) {
+                $post = get_post($post_id);
+                return $post->guid;
+            }
+            return $link;
+        }
+
         public function register_rest_routes()
         {
             register_rest_route('lmwi/v1', '/add-media', [
@@ -160,7 +171,13 @@ if (!class_exists('LinkedMediaWithoutImport')) {
                         'required' => true,
                         'validate_callback' => function ($param) {
                             return is_array($param);
-                        }
+                        },
+                        'sanitize_callback' => function ($param) {
+                            if (!is_array($param)) {
+                                return [];
+                            }
+                            return array_map('esc_url_raw', $param);
+                        },
                     ],
                 ],
             ]);
@@ -214,14 +231,14 @@ if (!class_exists('LinkedMediaWithoutImport')) {
         {
             $url = esc_url_raw(trim($url));
             if (empty($url)) {
-                return new \WP_Error('invalid_url', __('Invalid URL provided.', 'lmwi'));
+                return new \WP_Error('invalid_url', __('Invalid URL provided.', 'linked-media-without-import'));
             }
 
             if ($existing_id = $this->get_attachment_id_by_url($url)) {
                 return $existing_id;
             }
 
-            $url_parts = parse_url($url);
+            $url_parts = wp_parse_url($url);
             $referer = '';
             if (isset($url_parts['scheme']) && isset($url_parts['host'])) {
                 $referer = $url_parts['scheme'] . '://' . $url_parts['host'];
@@ -238,15 +255,15 @@ if (!class_exists('LinkedMediaWithoutImport')) {
             $content_type = wp_remote_retrieve_header($response, 'content-type');
 
             if ($response_code === 404) {
-                return new \WP_Error('image_not_found', __('The image was not found (404). Please check the URL.', 'lmwi'));
+                return new \WP_Error('image_not_found', __('The image was not found (404). Please check the URL.', 'linked-media-without-import'));
             }
 
             if ($response_code === 403) {
-                return new \WP_Error('hotlink_protected', __('Access to the image is forbidden (403). It is likely hotlink protected.', 'lmwi'));
+                return new \WP_Error('hotlink_protected', __('Access to the image is forbidden (403). It is likely hotlink protected.', 'linked-media-without-import'));
             }
 
             if ($response_code !== 200 || strpos($content_type, 'image/') !== 0) {
-                 return new \WP_Error('not_an_image', __('The URL does not point to a valid image or the server is preventing access.', 'lmwi'));
+                 return new \WP_Error('not_an_image', __('The URL does not point to a valid image or the server is preventing access.', 'linked-media-without-import'));
             }
 
             $image_size = @getimagesize($url);

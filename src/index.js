@@ -43,12 +43,12 @@ const enhanceImageBlockPlaceholder = createHigherOrderComponent((BlockEdit) => {
                             alt: attachment?.alt || '',
                         });
                     } else {
-                        const errorMessage = response.errors?.[0]?.message || __('Failed to create linked media. Please check the URL and server permissions.', 'lmwi');
+                        const errorMessage = response.errors?.[0]?.message || __('Failed to create linked media. Please check the URL and server permissions.', 'linked-media-without-import');
                         setError(errorMessage);
                     }
                 })
                 .catch((err) => {
-                    setError(err.message || __('An unknown error occurred during the API request.', 'lmwi'));
+                    setError(err.message || __('An unknown error occurred during the API request.', 'linked-media-without-import'));
                 })
                 .finally(() => {
                     setIsLoading(false);
@@ -57,7 +57,7 @@ const enhanceImageBlockPlaceholder = createHigherOrderComponent((BlockEdit) => {
 
             img.onerror = () => {
                 // This can happen due to 404, server error, or CORS policy.
-                setError(__('Could not load the image from the URL. It may be invalid, or the remote server may be preventing access (CORS policy).', 'lmwi'));
+                setError(__('Could not load the image from the URL. It may be invalid, or the remote server may be preventing access (CORS policy).', 'linked-media-without-import'));
                 setIsLoading(false);
             };
 
@@ -68,8 +68,8 @@ const enhanceImageBlockPlaceholder = createHigherOrderComponent((BlockEdit) => {
             <MediaPlaceholder
                 icon={icon}
                 labels={{
-                    title: __('Linked Image', 'lmwi'),
-                    instructions: __('Upload an image, pick one from your media library, or add a linked image from a URL.', 'lmwi'),
+                    title: __('Linked Image', 'linked-media-without-import'),
+                    instructions: __('Upload an image, pick one from your media library, or add a linked image from a URL.', 'linked-media-without-import'),
                 }}
                 onSelect={(media) => setAttributes({ id: media.id, url: media.url, alt: media.alt })}
                 onSelectURL={false}
@@ -79,7 +79,7 @@ const enhanceImageBlockPlaceholder = createHigherOrderComponent((BlockEdit) => {
             >
                 <div style={{ marginTop: '16px', width: '100%' }}>
                     <TextControl
-                        label={__('Or add from URL as Linked Media', 'lmwi')}
+                        label={__('Or add from URL as Linked Media', 'linked-media-without-import')}
                         value={externalUrl}
                         onChange={setExternalUrl}
                         placeholder="https://..."
@@ -90,7 +90,7 @@ const enhanceImageBlockPlaceholder = createHigherOrderComponent((BlockEdit) => {
                         isBusy={isLoading}
                         disabled={!externalUrl || isLoading}
                     >
-                        {__('Add Linked Media', 'lmwi')}
+                        {__('Add Linked Media', 'linked-media-without-import')}
                     </Button>
                     {error && <Notice status="error" isDismissible={false}>{error}</Notice>}
                 </div>

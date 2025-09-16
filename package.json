@@ -1,0 +1,24 @@
+{
+  "name": "linked-media-without-import",
+  "version": "1.0.0",
+  "description": "Linked Media Without Import",
+  "main": "build/index.js",
+  "scripts": {
+    "build": "wp-scripts build",
+    "start": "wp-scripts start"
+  },
+  "devDependencies": {
+    "@wordpress/scripts": "^27.9.0"
+  },
+  "dependencies": {
+    "@wordpress/api-fetch": "^6.50.0",
+    "@wordpress/components": "^21.0.7",
+    "@wordpress/compose": "^6.24.0",
+    "@wordpress/core-data": "^6.24.0",
+    "@wordpress/data": "^9.23.0",
+    "@wordpress/element": "^5.24.0",
+    "@wordpress/hooks": "^3.52.0",
+    "@wordpress/i18n": "^4.52.0",
+    "@wordpress/icons": "^10.30.0"
+  }
+}

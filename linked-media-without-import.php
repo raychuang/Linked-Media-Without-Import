@@ -80,7 +80,7 @@ if (!class_exists('LinkedMediaWithoutImport')) {
                 $asset_file['version'],
                 true
             );
-
+            wp_set_script_translations('lmwi-admin-script', 'linked-media-without-import', plugin_dir_path(__FILE__) . 'languages');
             $admin_css_path = plugin_dir_path(__FILE__) . 'build/admin.css';
             if (file_exists($admin_css_path)) {
                 wp_enqueue_style(
@@ -101,6 +101,8 @@ if (!class_exists('LinkedMediaWithoutImport')) {
                 $asset_file['dependencies'],
                 $asset_file['version']
             );
+
+            wp_set_script_translations('lmwi-editor-script', 'linked-media-without-import', plugin_dir_path(__FILE__) . 'languages');
         }
 
         public function get_attached_file($file, $attachment_id)

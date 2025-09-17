@@ -40,7 +40,7 @@ const BulkForm = () => {
         const urlArray = urls.split('\n').filter(url => url.trim() !== '');
 
         if (urlArray.length === 0) {
-            addNotice(__('Please enter at least one URL.', 'lmwi'), 'error');
+            addNotice(__('Please enter at least one URL.', 'linked-media-without-import'), 'error');
             setIsLoading(false);
             return;
         }
@@ -52,12 +52,12 @@ const BulkForm = () => {
             if (result.status === 'fulfilled') {
                 validUrls.push(result.url);
             } else {
-                addNotice(`${__('Error for', 'lmwi')} ${result.url}: ${result.reason}`, 'error', result.url);
+                addNotice(`${__('Error for', 'linked-media-without-import')} ${result.url}: ${result.reason}`, 'error', result.url);
             }
         });
 
         if (validUrls.length === 0) {
-            addNotice(__('No valid URLs to process.', 'lmwi'), 'error');
+            addNotice(__('No valid URLs to process.', 'linked-media-without-import'), 'error');
             setIsLoading(false);
             return;
         }
@@ -73,11 +73,12 @@ const BulkForm = () => {
                 const count = response.attachments.length;
                 addNotice(
                     sprintf(
+                        /* translators: %d: number of media items */
                         _n(
                             '%d media item added successfully.',
                             '%d media items added successfully.',
                             count,
-                            'lmwi'
+                            'linked-media-without-import'
                         ),
                         count
                     ),
@@ -90,11 +91,11 @@ const BulkForm = () => {
                 }
             } else {
                 response.errors.forEach(error => {
-                    addNotice(`${__('Error for', 'lmwi')} ${error.url}: ${error.message}`, 'error', error.url);
+                    addNotice(`${__('Error for', 'linked-media-without-import')} ${error.url}: ${error.message}`, 'error', error.url);
                 });
             }
         } catch (error) {
-            addNotice(error.message || __('An unknown error occurred.', 'lmwi'), 'error');
+            addNotice(error.message || __('An unknown error occurred.', 'linked-media-without-import'), 'error');
         } finally {
             setIsLoading(false);
         }
@@ -115,8 +116,8 @@ const BulkForm = () => {
                 ))}
             </div>
             <TextareaControl
-                label={__("Image URLs", "lmwi")}
-                help={__('Enter one URL per line.', 'lmwi')}
+                label={__("Image URLs", "linked-media-without-import")}
+                help={__('Enter one URL per line.', 'linked-media-without-import')}
                 value={urls}
                 onChange={(value) => setUrls(value)}
                 rows="10"
@@ -128,7 +129,7 @@ const BulkForm = () => {
                     type="submit"
                     disabled={isLoading}
                 >
-                    {isLoading ? <Spinner /> : __('Add Media', 'lmwi')}
+                    {isLoading ? <Spinner /> : __('Add Media', 'linked-media-without-import')}
                 </Button>
             </div>
         </form>

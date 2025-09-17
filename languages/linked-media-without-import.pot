@@ -1,0 +1,117 @@
+# Copyright (C) 2025 Tensor Ray
+# This file is distributed under the GPL-2.0-or-later.
+msgid ""
+msgstr ""
+"Project-Id-Version: Linked Media Without Import 1.0.0\n"
+"Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/linked-media-without-import\n"
+"Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
+"Language-Team: LANGUAGE <LL@li.org>\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"POT-Creation-Date: 2025-09-17T10:06:31+08:00\n"
+"PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
+"X-Generator: WP-CLI 2.12.0\n"
+"X-Domain: linked-media-without-import\n"
+
+#. Plugin Name of the plugin
+#: linked-media-without-import.php
+msgid "Linked Media Without Import"
+msgstr ""
+
+#. Description of the plugin
+#: linked-media-without-import.php
+msgid "Linked Media Without Import is a WordPress plugin that allows you to link media without importing them."
+msgstr ""
+
+#. Author of the plugin
+#: linked-media-without-import.php
+msgid "Tensor Ray"
+msgstr ""
+
+#: linked-media-without-import.php:43
+#: linked-media-without-import.php:44
+#: linked-media-without-import.php:58
+msgid "Add External Media"
+msgstr ""
+
+#: linked-media-without-import.php:237
+msgid "Invalid URL provided."
+msgstr ""
+
+#: linked-media-without-import.php:261
+msgid "The image was not found (404). Please check the URL."
+msgstr ""
+
+#: linked-media-without-import.php:265
+msgid "Access to the image is forbidden (403). It is likely hotlink protected."
+msgstr ""
+
+#: linked-media-without-import.php:269
+msgid "The URL does not point to a valid image or the server is preventing access."
+msgstr ""
+
+#: src/components/BulkForm.js:43
+msgid "Please enter at least one URL."
+msgstr ""
+
+#: src/components/BulkForm.js:55
+#: src/components/BulkForm.js:94
+msgid "Error for"
+msgstr ""
+
+#: src/components/BulkForm.js:60
+msgid "No valid URLs to process."
+msgstr ""
+
+#. translators: %d: number of media items
+#: src/components/BulkForm.js:77
+#, js-format
+msgid "%d media item added successfully."
+msgid_plural "%d media items added successfully."
+msgstr[0] ""
+msgstr[1] ""
+
+#: src/components/BulkForm.js:98
+msgid "An unknown error occurred."
+msgstr ""
+
+#: src/components/BulkForm.js:119
+msgid "Image URLs"
+msgstr ""
+
+#: src/components/BulkForm.js:120
+msgid "Enter one URL per line."
+msgstr ""
+
+#: src/components/BulkForm.js:132
+msgid "Add Media"
+msgstr ""
+
+#: src/index.js:46
+msgid "Failed to create linked media. Please check the URL and server permissions."
+msgstr ""
+
+#: src/index.js:51
+msgid "An unknown error occurred during the API request."
+msgstr ""
+
+#: src/index.js:60
+msgid "Could not load the image from the URL. It may be invalid, or the remote server may be preventing access (CORS policy)."
+msgstr ""
+
+#: src/index.js:71
+msgid "Linked Image"
+msgstr ""
+
+#: src/index.js:72
+msgid "Upload an image, pick one from your media library, or add a linked image from a URL."
+msgstr ""
+
+#: src/index.js:82
+msgid "Or add from URL as Linked Media"
+msgstr ""
+
+#: src/index.js:93
+msgid "Add Linked Media"
+msgstr ""
